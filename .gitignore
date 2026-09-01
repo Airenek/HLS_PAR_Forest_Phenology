@@ -1,0 +1,80 @@
+# ------------------------------------------------------------------------------
+# DEMO DATASET (Tracked in Git for immediate reproducibility verification)
+# ------------------------------------------------------------------------------
+!demo_data/
+!demo_data/**
+!demo_data/*
+!demo_data/**/*.csv
+
+# ------------------------------------------------------------------------------
+# FULL DATASETS & REPRODUCIBILITY OUTPUTS (Excluded from Git)
+# ------------------------------------------------------------------------------
+data/raw_inputs/*
+!data/raw_inputs/.gitkeep
+data/PAR/*
+!data/PAR/.gitkeep
+data/EVI/*
+!data/EVI/.gitkeep
+data/calibration/*
+!data/calibration/.gitkeep
+data/validation/*
+!data/validation/.gitkeep
+
+# Exclude generated data and large binary formats outside demo_data
+data/**/*.csv
+*.gdb/
+*.gdb
+*.shp
+*.shx
+*.dbf
+*.prj
+*.tif
+*.tiff
+*.nc
+*.nc4
+*.parquet
+*.rds
+*.rda
+*.RData
+
+# Outputs and log files
+logs/*
+!logs/.gitkeep
+*.log
+*.png
+*.pdf
+*.svg
+*.html
+
+# ------------------------------------------------------------------------------
+# R ENVIRONMENT & RSTUDIO
+# ------------------------------------------------------------------------------
+.Rhistory
+.Rapp.history
+.RData
+.RDataTmp
+.Ruserdata
+.Rproj.user/
+
+# ------------------------------------------------------------------------------
+# PYTHON ENVIRONMENT
+# ------------------------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+ENV/
+env/
+.ipynb_checkpoints/
+
+# ------------------------------------------------------------------------------
+# SYSTEM & IDE
+# ------------------------------------------------------------------------------
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+.codex/
+.gemini/
