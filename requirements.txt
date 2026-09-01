@@ -1,3 +1,4 @@
 earthengine-api>=0.1.350
+cdsapi>=0.7.0
 pandas>=2.0.0
 numpy>=1.24.0

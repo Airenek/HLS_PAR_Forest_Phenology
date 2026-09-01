@@ -20,8 +20,8 @@ Satellite vegetation indices (such as HLS EVI) capture optical canopy greenness,
 
 ```
                       +----------------------------------------------------+
-                      | 00_data_downloading (Google Earth Engine API)       |
-                      |  - HLS EVI extraction for calibration & validation |
+                      | 00_data_downloading (GEE / CDS / openEO APIs)      |
+                      |  - HLS EVI (Cal & Val), CAMS GHI, Copernicus HR-VPP|
                       +-------------------------+--------------------------+
                                                 |
             +-----------------------------------+-----------------------------------+
@@ -75,9 +75,11 @@ Satellite vegetation indices (such as HLS EVI) capture optical canopy greenness,
 │   └── raw_inputs/                     # Exemplar calibration and validation sites
 │
 ├── scripts/
-│   ├── 00_data_downloading/            # Google Earth Engine Python downloaders
+│   ├── 00_data_downloading/            # Automated downloaders (GEE, CAMS CDS, openEO)
 │   │   ├── 01_download_evi_calibration.py
-│   │   └── 02_download_evi_validation.py
+│   │   ├── 02_download_evi_validation.py
+│   │   ├── 03_download_cams_irradiation.py
+│   │   └── 04_download_hrvpp_openeo.R
 │   ├── 01_par_processing/              # Below-canopy PAR processing (Steps 00-04)
 │   ├── 02_evi_processing/              # Satellite Whittaker EVI processing (Steps 00-05)
 │   ├── 03_calibration/                 # Statistical calibration & nested LOSO-CV (Steps 01-04)
