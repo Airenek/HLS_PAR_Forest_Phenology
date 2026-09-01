@@ -1,7 +1,7 @@
 # Below-Canopy PAR Recalibration of Harmonized Landsat Sentinel-2 (HLS) Land Surface Phenology
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.XXXXXXX-blue.svg)](https://doi.org/10.5281/zenodo.XXXXXXX)
+[![DOI](https://zenodo.org/badge/1353529357.svg)](https://doi.org/10.5281/zenodo.22230942)
 
 This repository contains the complete, reproducible analytical codebase accompanying the manuscript:
 
