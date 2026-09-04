@@ -5,7 +5,7 @@
 
 This repository contains the complete, reproducible analytical codebase accompanying the manuscript:
 
-> **Below-Canopy Photosynthetically Active Radiation (PAR) as a Ground Structural Reference for Recalibrating Satellite Land Surface Phenology in Temperate Deciduous Forests**  
+> **Seasonal divergence in forest phenology derived from satellite optical greenness and below-canopy light transmission**  
 > *(Authors: [Marian Švik])*
 
 ---
