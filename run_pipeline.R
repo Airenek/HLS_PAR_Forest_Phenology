@@ -1,198 +1,123 @@
 # ==============================================================================
-# MASTER PIPELINE RUNNER - HLS PAR PHENOLOGY REPRODUCIBILITY WORKFLOW
+# MASTER PIPELINE RUNNER (FULL RAW-DATA WORKFLOW) - HLS_PAR_Forest_Phenology
 # ==============================================================================
-# This script executes the complete end-to-end data processing, calibration,
-# and independent validation pipeline across Stages 1 to 5 in sequential order.
+# Executes the complete raw-data workflow when all restricted and external
+# inputs are present in data/raw_inputs/ (DendroNetwork 30-min PAR, CAMS GHI,
+# HLS EVI, and CHMI visual phenology records + coords.csv).
+#
+# Usage:
+#   Rscript run_pipeline.R
+#   Rscript run_pipeline.R --analysis-only
 # ==============================================================================
 
-options(warn = 1)
-
-# Dynamic Project Root Detection
-get_repo_root <- function() {
-  if (dir.exists("scripts")) return(getwd())
-  if (dir.exists("../scripts")) return(normalizePath(".."))
-  if (dir.exists("../../scripts")) return(normalizePath("../.."))
-  return(getwd())
-}
-BASE_DIR <- get_repo_root()
-SCRIPTS_DIR <- file.path(BASE_DIR, "scripts")
-LOG_DIR <- file.path(BASE_DIR, "logs")
-dir.create(LOG_DIR, recursive = TRUE, showWarnings = FALSE)
-
-timestamp_str <- format(Sys.time(), "%Y%m%d_%H%M%S")
-LOG_FILE <- file.path(LOG_DIR, paste0("pipeline_run_", timestamp_str, ".log"))
-LATEST_LOG <- file.path(LOG_DIR, "pipeline_latest.log")
-
-# ----------------- LOGGING FUNCTIONS -----------------
-log_msg <- function(msg, level = "INFO", to_console = TRUE) {
-  ts <- format(Sys.time(), "%Y-%m-%d %H:%M:%S")
-  formatted <- sprintf("[%s] [%s] %s", ts, level, msg)
-  if (to_console) cat(formatted, "\n", sep = "")
-  cat(formatted, "\n", file = LOG_FILE, append = TRUE, sep = "")
-  cat(formatted, "\n", file = LATEST_LOG, append = TRUE, sep = "")
-}
-
-log_header <- function(title) {
-  bar <- paste0(rep("=", 90), collapse = "")
-  cat("\n", bar, "\n", title, "\n", bar, "\n\n", sep = "")
-  cat("\n", bar, "\n", title, "\n", bar, "\n\n", file = LOG_FILE, append = TRUE, sep = "")
-  cat("\n", bar, "\n", title, "\n", bar, "\n\n", file = LATEST_LOG, append = TRUE, sep = "")
-}
-
-# ----------------- SCRIPT RUNNER FUNCTION -----------------
-R_BIN_CANDIDATES <- c(
-  file.path(R.home("bin"), "Rscript.exe"),
-  file.path(R.home("bin"), "Rscript"),
-  "Rscript"
-)
-R_BIN <- R_BIN_CANDIDATES[file.exists(R_BIN_CANDIDATES)][1]
-if (is.na(R_BIN)) R_BIN <- "Rscript"
-
-step_records <- list()
-
-run_step <- function(script_rel_path, desc, env_vars = list(), detailed_stream = FALSE) {
-  script_full <- file.path(SCRIPTS_DIR, script_rel_path)
-  if (!file.exists(script_full)) {
-    log_msg(sprintf("ERROR: Script not found: %s", script_full), level = "ERROR")
-    stop("Script missing: ", script_full)
-  }
-  
-  log_msg(sprintf("Starting: %s (%s)", desc, basename(script_full)), level = "RUN")
-  t0 <- proc.time()
-  
-  # Prepare environment
-  old_envs <- list()
-  for (k in names(env_vars)) {
-    old_envs[[k]] <- Sys.getenv(k, unset = NA)
-    do.call(Sys.setenv, setNames(list(env_vars[[k]]), k))
-  }
-  on.exit({
-    for (k in names(old_envs)) {
-      if (is.na(old_envs[[k]])) Sys.unsetenv(k) else do.call(Sys.setenv, setNames(list(old_envs[[k]]), k))
-    }
-  }, add = TRUE)
-  
-  if (detailed_stream) {
-    cat("--- [Detailed Output Stream] ---\n")
-    res <- system2(
-      command = R_BIN,
-      args = c("--vanilla", shQuote(script_full)),
-      stdout = "",
-      stderr = "",
-      wait = TRUE
-    )
-    cat("--- [End of Stream] ---\n")
-  } else {
-    tmp_out <- tempfile(fileext = ".log")
-    res <- system2(
-      command = R_BIN,
-      args = c("--vanilla", shQuote(script_full)),
-      stdout = tmp_out,
-      stderr = tmp_out,
-      wait = TRUE
-    )
-    if (file.exists(tmp_out)) {
-      out_lines <- readLines(tmp_out, warn = FALSE)
-      if (length(out_lines) > 0) {
-        cat(paste0("  | ", out_lines), sep = "\n", file = LOG_FILE, append = TRUE)
-        cat(paste0("  | ", out_lines), sep = "\n", file = LATEST_LOG, append = TRUE)
-      }
-      unlink(tmp_out)
-    }
-  }
-  
-  elapsed <- proc.time() - t0
-  elapsed_sec <- round(elapsed["elapsed"], 1)
-  
-  if (res != 0) {
-    log_msg(sprintf("FAILED: %s (exit code %d after %.1fs)", desc, res, elapsed_sec), level = "ERROR")
-    log_msg(sprintf("Check log file for full details: %s", LOG_FILE), level = "ERROR")
-    stop(sprintf("Step failed: %s (exit code %d)", desc, res))
-  } else {
-    log_msg(sprintf("[OK] Completed: %s (took %.1fs)", desc, elapsed_sec), level = "SUCCESS")
-  }
-  
-  step_records[[length(step_records) + 1]] <<- list(
-    step = desc,
-    script = script_rel_path,
-    duration = elapsed_sec,
-    status = "SUCCESS"
+.write_table_s1_site_characteristics <- function() {
+  paired <- data.table::fread("data/analysis/all_paired_records.csv")
+  plots <- data.table::fread("data/raw_inputs/DendroNetwork_plot_list.csv", sep = ";")
+  paired_ids <- sort(unique(as.integer(paired$Site)))
+  sub_plots <- plots[as.integer(plots$plot_ID) %in% paired_ids, ]
+  sub_plots <- sub_plots[order(as.integer(sub_plots$plot_ID)), ]
+  out <- data.frame(
+    Site_ID = as.integer(sub_plots$plot_ID),
+    Species_group = ifelse(sub_plots$spp_abb == "BE", "Beech", "Oak"),
+    Latitude_N = as.numeric(sub_plots$latitude),
+    Longitude_E = as.numeric(sub_plots$longitude),
+    Elevation_m_asl = as.numeric(sub_plots$altitude),
+    Recorded_stand_age_years = as.numeric(sub_plots$age),
+    Slope_deg = as.numeric(sub_plots$slope),
+    Aspect_deg = as.numeric(sub_plots$aspect),
+    stringsAsFactors = FALSE
   )
+  dir.create("tables/supporting", recursive = TRUE, showWarnings = FALSE)
+  data.table::fwrite(out, "tables/supporting/table_S1_site_characteristics.csv")
+  cat("GENERATED tables/supporting/table_S1_site_characteristics.csv rows:", nrow(out), "\n")
 }
 
-# ==============================================================================
-# MAIN EXECUTION SEQUENCE
-# ==============================================================================
+.run_pipeline <- function() {
+  f <- grep("^--file=", commandArgs(trailingOnly = FALSE), value = TRUE)
+  if (length(f)) setwd(dirname(normalizePath(sub("^--file=", "", f[[1]]), winslash = "/")))
+  stopifnot(file.exists("scripts/analysis.R"), dir.exists("data/raw_inputs"))
+  mode <- if ("--analysis-only" %in% commandArgs(trailingOnly = TRUE)) "analysis" else "full"
 
-pipeline_t0 <- proc.time()
+  suppressPackageStartupMessages({
+    library(tidyverse)
+    library(data.table)
+    library(lme4)
+    library(lmerTest)
+    library(patchwork)
+  })
+  dir.create("logs", showWarnings = FALSE)
+  log <- file.path("logs", paste0("pipeline_", format(Sys.time(), "%Y%m%d_%H%M%S"), ".log"))
+  sink(log, split = TRUE)
+  on.exit(sink(), add = TRUE)
 
-# Clear/init latest log file
-cat(sprintf("=== HLS PAR Manuscript Pipeline Log: %s ===\n", Sys.time()), file = LATEST_LOG)
+  cat("HLS-PAR Forest Phenology (v2.0.0) - Full Raw-Data Workflow\n")
+  cat("Root:", getwd(), "\nMode:", mode, "\n")
+  source("scripts/path_guard.R", local = .GlobalEnv)
 
-log_header(sprintf("STARTING FULL REPRODUCIBILITY PIPELINE\nRoot Directory: %s\nR Binary: %s\nR Version: %s\nLog file: %s", BASE_DIR, R_BIN, R.version.string, LOG_FILE))
+  run <- function(path, isolated = FALSE) {
+    .assert_local(path)
+    cat("\nSTEP", path, format(Sys.time()), "\n")
+    t0 <- proc.time()[3]
+    tryCatch(
+      sys.source(path, envir = if (isolated) new.env(parent = .GlobalEnv) else .GlobalEnv),
+      error = function(e) { cat("FAILED:", conditionMessage(e), "\n"); stop(e) }
+    )
+    cat("FINISHED", path, "seconds:", proc.time()[3] - t0, "\n")
+  }
 
-# ------------------------------------------------------------------------------
-# STAGE 1: PAR PROCESSING
-# ------------------------------------------------------------------------------
-log_header("STAGE 1 / 5: Below-Canopy PAR Processing (Target Years: 2023:2025)")
+  if (mode == "full") {
+    req_raw <- c("data/raw_inputs/DendroNetwork_plot_list.csv",
+                 "data/raw_inputs/HLS_EVI_sites_all.csv",
+                 "data/raw_inputs/HLS_EVI_validation.csv",
+                 "data/raw_inputs/coords.csv",
+                 "data/raw_inputs/from_chmu/Buk_lesni.csv",
+                 "data/raw_inputs/from_chmu/Dub_letni.csv")
+    miss <- req_raw[!file.exists(req_raw)]
+    if (length(miss) > 0) {
+      stop("Missing full raw input(s): ", paste(miss, collapse = ", "),
+           "\nSee README.md and data/README.md for acquisition & access instructions, or use run_demo.R / run_published_analysis.R.")
+    }
+    Sys.setenv(EXTRACTION_MODE = "all")
+    run("scripts/run_extraction.R")
+    for (s in sort(list.files("scripts/benchmark", pattern = "[.]R$", full.names = TRUE))) run(s, isolated = TRUE)
+  }
 
-run_step("01_par_processing/01_integrate_dli.R", "PAR: Daily light integral integration")
-run_step("01_par_processing/02_normalize_par.R", "PAR: Irradiation normalization")
-run_step("01_par_processing/03_fit_phenology_and_qa.R", "PAR: Double-logistic fitting & QA extraction")
-run_step("01_par_processing/04_compile_final_table.R", "PAR: Compile final PAR table (PAR_final.csv)")
+  run("scripts/analysis.R")
+  run("scripts/year_controlled.R", isolated = TRUE)
+  .write_table_s1_site_characteristics()
 
-# ------------------------------------------------------------------------------
-# STAGE 2: EVI WHITTAKER - CALIBRATION MODE
-# ------------------------------------------------------------------------------
-log_header("STAGE 2 / 5: EVI Whittaker Pipeline - Calibration Mode (Target Years: 2023:2025)")
+  run("diagnostics/fixed_reference_2023_2025/run_analysis.R", isolated = TRUE)
+  run("diagnostics/evi_amplitude_reference_assessment/scripts/run_all.R", isolated = TRUE)
+  run("scripts/manuscript_figures/prepare_data.R", isolated = TRUE)
 
-run_step("02_evi_processing/01_build_longterm_reference.R", "EVI (Cal): Build 2017:2022 reference & thresholds", env_vars = list(RUN_MODE = "calibration"))
-run_step("02_evi_processing/02_prepare_evi_timeseries.R", "EVI (Cal): Prepare unsmoothed EVI time series", env_vars = list(RUN_MODE = "calibration"))
-run_step("02_evi_processing/03_fit_whittaker_phenology.R", "EVI (Cal): Whittaker smoothing & phenodate extraction", env_vars = list(RUN_MODE = "calibration"))
-run_step("02_evi_processing/04_generate_evi_qa.R", "EVI (Cal): Curve & point QA scoring", env_vars = list(RUN_MODE = "calibration"))
-run_step("02_evi_processing/05_compile_final_table.R", "EVI (Cal): Compile final EVI table (EVI_final.csv)", env_vars = list(RUN_MODE = "calibration"))
+  for (plot_script in sort(setdiff(
+    list.files("scripts/manuscript_figures/main", pattern = "[.]R$", full.names = TRUE),
+    "scripts/manuscript_figures/main/common_main.R"
+  ))) {
+    run(plot_script, isolated = TRUE)
+  }
 
-# ------------------------------------------------------------------------------
-# STAGE 3: EVI WHITTAKER - VALIDATION MODE
-# ------------------------------------------------------------------------------
-log_header("STAGE 3 / 5: EVI Whittaker Pipeline - Validation Mode (Target Years: 2017:2024)")
+  for (supp_r in c("export_table_S4_bootstrap_ci.R", "plot_figure_S1.R", "plot_figure_S2.R", "plot_figure_S3.R")) {
+    run(file.path("scripts/supplementary", supp_r), isolated = TRUE)
+  }
 
-run_step("02_evi_processing/01_build_longterm_reference.R", "EVI (Val): Build 2017:2022 reference & thresholds", env_vars = list(RUN_MODE = "validation"))
-run_step("02_evi_processing/02_prepare_evi_timeseries.R", "EVI (Val): Prepare unsmoothed EVI time series", env_vars = list(RUN_MODE = "validation"))
-run_step("02_evi_processing/03_fit_whittaker_phenology.R", "EVI (Val): Whittaker smoothing & phenodate extraction", env_vars = list(RUN_MODE = "validation"))
-run_step("02_evi_processing/04_generate_evi_qa.R", "EVI (Val): Curve & point QA scoring", env_vars = list(RUN_MODE = "validation"))
-run_step("02_evi_processing/05_compile_final_table.R", "EVI (Val): Compile final validation table (EVI_final.csv)", env_vars = list(RUN_MODE = "validation"))
+  py_bin <- Sys.which("python3")
+  if (!nzchar(py_bin)) py_bin <- Sys.which("python")
+  if (nzchar(py_bin) && file.exists("scripts/supplementary/build_supplementary_tables.py")) {
+    cat("\nSTEP scripts/supplementary/build_supplementary_tables.py", format(Sys.time()), "\n")
+    st <- system2(py_bin, c("scripts/supplementary/build_supplementary_tables.py", "--root", "."))
+    if (st != 0L) {
+      warning("build_supplementary_tables.py exited with status ", st,
+              " (check Python packages lxml/openpyxl or archived diagnostic inputs).")
+    }
+  } else {
+    cat("\n[INFO] Python executable not found; skipping optional build_supplementary_tables.py.\n")
+  }
 
-# ------------------------------------------------------------------------------
-# STAGE 4: CALIBRATION & STATISTICAL MODELING
-# ------------------------------------------------------------------------------
-log_header("STAGE 4 / 5: Calibration & Statistical Modeling")
+  run("scripts/validate.R")
 
-run_step("03_calibration/01_all_models_calibration.R", "Calibration: Candidate model comparison (QA1 & QA2)")
-run_step("03_calibration/02_nested_loso_cv_parallel.R", "Calibration: Parallel Nested LOSO cross-validation", detailed_stream = TRUE)
-run_step("03_calibration/03_final_model_transfer.R", "Calibration: Fixed final structure out-of-site transfer (M1 SOS, M6 EOS)", detailed_stream = TRUE)
-run_step("03_calibration/04_chosen_models_calibration.R", "Calibration: Fit final production models on full sample")
+  cat("\nPIPELINE SUCCESS", format(Sys.time()), "\n")
+  writeLines(log, "logs/latest_pipeline.txt")
+}
 
-# ------------------------------------------------------------------------------
-# STAGE 5: INDEPENDENT GROUND VALIDATION & BENCHMARKS
-# ------------------------------------------------------------------------------
-log_header("STAGE 5 / 5: Independent Ground Validation & Benchmarks")
-
-run_step("04_validation/01_final_validation.R", "Validation: Ground alignment & primary bootstrap benchmarking", detailed_stream = TRUE)
-run_step("04_validation/02_external_offset_benchmark.R", "Validation: External offset benchmark (Raw, Global, Species, Nested, HR-VPP)", detailed_stream = TRUE)
-run_step("04_validation/03_temporal_transfer.R", "Validation: Pre-calibration temporal transfer test (2017-2022 vs 2023-2024)", detailed_stream = TRUE)
-run_step("04_validation/04_leaf_fall_interval.R", "Validation: Direct OL10-OL100 leaf-fall interval analysis", detailed_stream = TRUE)
-
-# ------------------------------------------------------------------------------
-# SUMMARY & COMPLETION
-# ------------------------------------------------------------------------------
-total_elapsed <- proc.time() - pipeline_t0
-total_min <- round(total_elapsed["elapsed"] / 60, 2)
-
-log_header(sprintf("PIPELINE COMPLETED SUCCESSFULLY IN %.2f MINUTES", total_min))
-
-summary_df <- do.call(rbind, lapply(step_records, as.data.frame))
-print(summary_df)
-
-log_msg(sprintf("All datasets, models, and validation outputs have been successfully generated."), level = "INFO")
-log_msg(sprintf("Master log written to: %s", LOG_FILE), level = "INFO")
+.run_pipeline()

@@ -1,0 +1,32 @@
+{
+  "title": "HLS–PAR Forest Phenology: A multidimensional analysis of satellite greenness and below-canopy light transmission",
+  "description": "Reproducible R and Python analytical codebase accompanying the manuscript 'Beyond timing agreement: A multidimensional assessment of forest phenology from satellite greenness and below-canopy light transmission'. Supports primary HLS EVI V3 common-spring-amplitude and PAR50 phenodate extraction, spatial/interannual and year-controlled correspondence analyses, within-between mixed-effects modeling, nested leave-one-site-out out-of-site benchmarks, EVI amplitude-reference assessments (V0-V5), PAR transformation and solar-geometry diagnostics, and figure/table generation.",
+  "upload_type": "software",
+  "license": "MIT",
+  "version": "v2.0.0",
+  "creators": [
+    {
+      "name": "Švik, Marian",
+      "affiliation": "Department of Remote Sensing, Global Change Research Institute of the Czech Academy of Sciences, Brno, Czech Republic",
+      "orcid": "0000-0001-7976-9645"
+    }
+  ],
+  "keywords": [
+    "land surface phenology",
+    "Harmonized Landsat Sentinel-2",
+    "Enhanced Vegetation Index",
+    "photosynthetically active radiation",
+    "interannual variability",
+    "deciduous forests",
+    "Fagus sylvatica",
+    "Quercus"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "10.5281/zenodo.24975430",
+      "relation": "isSupplementTo",
+      "resource_type": "dataset"
+    }
+  ],
+  "notes": "Repository: https://github.com/Airenek/HLS_PAR_Forest_Phenology. Software all-versions concept DOI: 10.5281/zenodo.22230942 (previous release v1.0.0 DOI: 10.5281/zenodo.22230943; v2.0.0 DOI assigned automatically upon release). Accompanying Zenodo Dataset v2 DOI: https://doi.org/10.5281/zenodo.24975430 (reserved draft; all-versions concept DOI: 10.5281/zenodo.22297400). Funding acknowledgments: Ministry of Education, Youth and Sports of the Czech Republic (AdAgriF, CZ.02.01.01/00/22_008/0004635; CzeCOS, LM2023048); Czech Science Foundation (25-14622L); CESNET Development Fund (809/2026)."
+}

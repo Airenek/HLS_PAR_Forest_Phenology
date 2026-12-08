@@ -1,0 +1,46 @@
+cff-version: 1.2.0
+title: "HLS–PAR Forest Phenology: A multidimensional analysis of satellite greenness and below-canopy light transmission"
+message: "If you use this software, please cite it using the metadata from this file."
+type: software
+version: 2.0.0
+# date-released: YYYY-MM-DD  # Complete on actual publication date
+license: MIT
+repository-code: "https://github.com/Airenek/HLS_PAR_Forest_Phenology"
+authors:
+  - family-names: "Švik"
+    given-names: "Marian"
+    email: "svik.m@czechglobe.cz"
+    orcid: "https://orcid.org/0000-0001-7976-9645"
+    affiliation: "Department of Remote Sensing, Global Change Research Institute of the Czech Academy of Sciences, Brno, Czech Republic"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.22230942"
+    description: "All-versions Zenodo concept DOI for this software repository (previous v1.0.0 version DOI: 10.5281/zenodo.22230943; v2.0.0 DOI assigned automatically on release)"
+keywords:
+  - land surface phenology
+  - Harmonized Landsat Sentinel-2
+  - Enhanced Vegetation Index
+  - photosynthetically active radiation
+  - interannual variability
+  - deciduous forests
+references:
+  - type: dataset
+    title: "Derived HLS EVI and below-canopy PAR phenology data for multidimensional assessment of deciduous forest seasonality"
+    version: "v2"
+    authors:
+      - family-names: "Švik"
+        given-names: "Marian"
+        orcid: "https://orcid.org/0000-0001-7976-9645"
+      - family-names: "Krejza"
+        given-names: "Jan"
+        orcid: "https://orcid.org/0000-0003-2475-2111"
+      - family-names: "Janoutová"
+        given-names: "Růžena"
+        orcid: "https://orcid.org/0000-0003-1830-7556"
+    identifiers:
+      - type: doi
+        value: "10.5281/zenodo.24975430"
+        description: "Zenodo DOI for Dataset version v2 (reserved; unpublished draft)"
+      - type: doi
+        value: "10.5281/zenodo.22297400"
+        description: "All-versions Zenodo concept DOI for the accompanying derived dataset (previous v1 version DOI: 10.5281/zenodo.22297402)"

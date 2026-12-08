@@ -1,0 +1,16 @@
+suppressPackageStartupMessages({library(tidyverse);library(data.table)})
+base <- "data/calibration/nested_loso_cv"
+FIG_DIR <- file.path(base,"figures")
+dir.create(FIG_DIR,recursive=TRUE,showWarnings=FALSE)
+main <- file.path(base,"main"); supp <- file.path(base,"supplementary")
+qa2 <- as_tibble(fread(file.path(main,"nested_predictions_qa2.csv")))
+qa1file <- file.path(supp,"nested_predictions_qa1.csv")
+all_predictions <- if(file.exists(qa1file))bind_rows(qa2,as_tibble(fread(qa1file))) else qa2
+selection_frequency <- as_tibble(fread(file.path(supp,"selected_model_frequency_all.csv")))
+all_inner_performance <- as_tibble(fread(file.path(supp,"inner_model_performance_all.csv")))
+four_way_metrics <- as_tibble(fread(file.path(main,"four_way_metrics_qa2.csv")))
+four_way_long <- as_tibble(fread(file.path(supp,"four_way_predictions_long_qa2.csv")))
+SPECIES_LABELS <- c(BE="Beech",OK="Oak")
+species_colors <- c(BE="#007C91",OK="#D89000")
+theme_diag <- function() theme_classic(base_size=11,base_family="Bitter")+theme(panel.grid.major=element_line(color="grey85",linetype="dashed",linewidth=.25),strip.background=element_rect(fill="white"),legend.position="bottom")
+save_plot <- function(p,name,width=8,height=5) ggsave(file.path(FIG_DIR,name),p,device=ragg::agg_png,width=width,height=height,units="in",dpi=300,bg="white")

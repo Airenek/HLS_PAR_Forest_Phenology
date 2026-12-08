@@ -1,0 +1,34 @@
+package,version,role
+R,4.6.1 (2026-06-24 ucrt),Core statistical computing runtime (x86_64-w64-mingw32)
+tidyverse,2.0.0,Metapackage for data manipulation and visualization
+dplyr,1.2.1,Tabular transformations and joins
+tidyr,1.3.2,Reshaping and missing-value handling
+readr,2.2.0,Delimited data I/O
+purrr,1.2.2,Functional iteration and mapping
+stringr,1.6.0,String processing
+lubridate,1.9.5,Date and DOY calculations
+ggplot2,4.0.3,Manuscript and diagnostic graphics
+tibble,3.3.1,Modern data frames
+data.table,1.18.2.1,Fast CSV I/O (fread/fwrite)
+lme4,2.0-1,Linear mixed-effects modeling (LOSO CV benchmarks)
+lmerTest,3.2-1,Satterthwaite degrees of freedom and p-values
+Matrix,1.7-5,Sparse/dense matrix algebra dependency for lme4
+ptw,1.9-17,Second-order weighted Whittaker smoothing (whit2)
+pracma,2.4.6,Hampel filtering and numerical gradient derivatives
+zoo,1.8-15,Rolling median and linear daily gap interpolation
+minpack.lm,1.2-4,Levenberg-Marquardt bounded nonlinear least squares (nlsLM)
+patchwork,1.3.2,Multi-panel figure assembly
+ragg,1.5.2,High-DPI PNG raster device
+showtext,0.9-8,Bitter font embedding in figure rendering
+sysfonts,0.8.9,Local system font registration for showtext
+systemfonts,1.3.2,Font lookup and Bitter-to-sans fallback detection
+jsonlite,2.0.0,Figure manifest JSON validation
+broom.mixed,0.2.9.7,Mixed-model coefficient summaries
+MuMIn,1.48.19,Model diagnostics support
+nloptr,2.2.1,Nonlinear optimizer fallback (nloptwrap) in LOSO CV
+minqa,1.2.8,BOBYQA optimizer in lme4 mixed-effects fits
+sf,1.1-1,Spatial vector processing for Figure 1 map
+tmap,4.4,Cartographic layout for Figure 1 map
+rnaturalearth,1.2.0,European inset and fallback Czechia boundary
+ggpattern,1.3.1,Hatched buffer margin shading in Figure 2
+shadowtext,0.1.6,Readable annotation labels in Figure 2

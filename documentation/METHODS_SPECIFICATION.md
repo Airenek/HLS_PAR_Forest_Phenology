@@ -1,0 +1,28 @@
+# Methodological Specification (`v2.0.0`)
+
+Public reference specification for the frozen methodology accompanying *"Beyond timing agreement: A multidimensional assessment of forest phenology from satellite greenness and below-canopy light transmission"*. Complete parameter values are also tabulated in [PARAMETER_MANIFEST.csv](PARAMETER_MANIFEST.csv).
+
+## 1. Input Data & Extraction Units
+- **HLS v2.0 (`NASA/HLS/HLSS30/v002`, `NASA/HLS/HLSL30/v002`):** `2017-01-01` to `2026-04-30` (`2017–2022` multiyear screening reference; `2023–2025` calibration target years; `2017–2025` ecological positioning network). S2 `B8A` mapped to `B5`; Fmask removes cloud (`bit 1`), cloud shadow (`bit 3`), snow/ice (`bit 4`), and water (`bit 5`); `EVI = 2.5 * ((B5 - B4) / (B5 + 6 * B4 - 7.5 * B2 + 1))`. Single 30-m pixel extraction per plot/locality (`33` DendroNetwork calibration plots; `38` species-specific CHMI ground units across `32` `Good == TRUE` locations). European larch Site `85` (`085_EL_excluded`; location and coordinates redacted in public releases) is retained in non-spatial upstream tables to preserve extraction-population reproducibility and excluded from beech–oak analytical comparisons.
+- **Below-canopy PAR & CAMS Irradiation (`2023–2025`):** 30-min PPFD (`µmol m⁻² s⁻¹`) integrated to daily DLI (`mol m⁻² d⁻¹`, internal linear gap filling when `>= 2` valid sub-daily readings exist), normalized by CAMS daily GHI (`CSI = GHI / Clear.sky.GHI >= 0.20`), yielding `T_PAR = DLI / incident_PAR_mol` and inverted signal `normPAR = 1 - T_PAR`.
+
+## 2. Signal Reconstruction & Primary Extraction
+- **HLS EVI (`scripts/extraction/02_EVI_processing/`):**
+  1. *2017–2022 Minkowski screening envelope:* Values in `[0, 1]` are circularly extended (`DOY ± 366`), filtered with `pracma::hampel`, smoothed by `ptw::whit2(lambda = 10000, d = 2)`, and buffered by an elliptical envelope (`±18 d`, `±0.15 EVI`).
+  2. *Target-year QC & Whittaker fit:* Extended window (`Nov 1 year-1` to `Mar 31 year+1`), sequential filtering via (i) Minkowski envelope, (ii) Hampel filter (`k = 5, t0 = 2`), and (iii) local-neighbor spike filter (`gap <= 35 d`, `dev > 0.10`), smoothed with `ptw::whit2(lambda = 1000, d = 2)` requiring `>= 15` kept days.
+  3. *Primary V3 Common Spring Amplitude:* Pre-spring baseline `b_spring` (`DOY [-30, 75]`, radius `7 d`) and spring plateau `p_spring` (`DOY [145, 195]`, radius `14 d`) define a single common threshold `b_spring + 0.50 * (p_spring - b_spring)` used identically for upward spring crossing (`SOS`, `DOY 60–180`) and downward autumn crossing (`EOS`, `DOY 230–330`), requiring `ampl_spring >= 0.10`, `n_obs_pre_spring >= 1`, `n_obs_sp_peak >= 2`.
+- **Below-canopy PAR (`scripts/extraction/01_PAR_processing/`):**
+  1. Uniform centered 5-day rolling median (`>= 3` valid days) across the entire calendar year.
+  2. Bounded multi-start (1 deterministic + 50 random starts, `SEED = 42`) Levenberg–Marquardt (`minpack.lm::nlsLM`) double-logistic fit requiring `>= 100` smoothed points (`k1, k2 ∈ [0.05, 1.0]`, `t1 ∈ [50, 180]`, `t2 ∈ [200, 365]`).
+  3. *Primary PAR50:* Season-specific 50% threshold crossings evaluated on `[1, t_peak]` (`b_spring` to `p_summer`) and `[t_peak, 366]` (`b_autumn` to `p_summer`) at `0.005`-day resolution.
+
+## 3. Quality Assessment (QA) & Sample Attrition
+- **EVI QA:** `point_qa` (`>= 1` kept obs on both sides within `±25 d` -> `2`) combined via `min(point_qa, curve_qa)` with local RMSE within `±45 d` (`<= 0.08` -> `2`, `<= 0.12` -> `1`).
+- **PAR QA:** `>= 3` CSI-valid obs in `[t - 30, t)` and `(t, t + 30]`, local RMSE on raw `normPAR` within `±22.5 d` (`<= 0.10` -> `2`, `<= 0.15` -> `1`), plus 2% parameter-boundary penalties (`t1/t2` bound -> `0`; `k1/k2` bound -> capped at `1`).
+- **Verified Primary Sample Sizes (`BE` + `OK`):** `85` paired site-years across `30` sites -> Joint-QA2 `SOS = 76` (`30` sites), `EOS = 66` (`29` sites); Within-site (`n_years >= 2`) `SOS = 76` (`30` sites), `EOS = 63` (`26` sites).
+
+## 4. Analytical Framework
+1. **Temporal Adjustment Benchmark (`scripts/benchmark/`):** Compares `RAW_EVI50`, `GLOBAL_OFFSET`, `SPECIES_OFFSET`, nested LOSO selection (`M0`–`M8`, inner site-pair symmetry, parsimony tolerance `0.10 d`), and fixed modal `M3` (`y_EVI_c + elevation_s + (1 | Site)`). Pairwise contrasts use `B = 100,000` site-cluster bootstraps (`B = 2,000` in Table S4 / Figures 3–4).
+2. **Spatial, Interannual & Year-Controlled Correspondence (`analysis.R`, `year_controlled.R`):** Pooled, between-site, within-site (`n_years >= 2`), and fixed-effects `Site + Year` partial correspondence (`qr` Schur complement, `B = 10,000` cluster bootstraps, `>= 95%` valid replicates). Exact SS variance partitioning and within–between LMMs (`lmerTest::lmer(..., REML = TRUE)` with Holm correction across 2 seasons).
+3. **Independent CHMI Visual Phenology (`analysis.R`, `prepare_data.R`, `figure_6.R`):** Compares unadjusted `EVI50` (`2017–2025`, `EVI QA >= 1`) against CHMI spring unfolding (`BB`, `LU10`, `LU50`, `LU100`, `FL`), autumn coloration (`LC10`, `LC100`), leaf fall (`LF10`, `LF50*` midpoint, `OL100`), and interannual anomalies (`B = 5,000` coordinate-clustered).
+4. **Methodological Sensitivity (`analysis.R`, `figure_7.R`, `diagnostics/`):** Evaluates fixed 2023–2025 common references, 2017–2022 climatological V3 baseline, factorial EVI amplitude variants (`V0`–`V5`), derivative/inflection dates, PAR optical depth `-ln(T_PAR)` (`k2 >= 0.05`) and exploratory daily SZA-adjusted optical depth `-cos(theta_eff) ln(T_PAR)` (`k2 >= 0.05` vs `0.025`, Spencer 1971 solar declination), and Joint `QA >= 1`.

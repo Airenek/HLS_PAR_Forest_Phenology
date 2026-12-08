@@ -1,5 +1,5 @@
 """
-CAMS Solar Surface Radiation Downloader (Copernicus Atmosphere Monitoring Service)
+PROVENANCE / DATA-ACQUISITION SCRIPT: CAMS Solar Surface Radiation Downloader (Copernicus Atmosphere Monitoring Service)
 
 This script queries the Copernicus Atmosphere Data Store (ADS / CDS API) to retrieve
 daily surface solar irradiation (global horizontal irradiance, GHI) time series for all
@@ -83,8 +83,8 @@ except Exception as e:
     logging.error("Ensure 'cdsapi' is installed (pip install cdsapi) and ~/.cdsapirc is configured with your API key.")
     sys.exit(1)
 
-today = datetime.today().strftime("%Y-%m-%d")
-start_date = "2023-01-01"
+start_date = os.environ.get("CAMS_START_DATE", "2023-01-01")
+end_date = os.environ.get("CAMS_END_DATE", "2025-12-31")
 
 for idx, row in filtered_df.iterrows():
     lon = float(row.get("longitude", row.get("lon")))
@@ -104,7 +104,7 @@ for idx, row in filtered_df.iterrows():
         "sky_type": "observed_cloud",
         "location": {"longitude": lon, "latitude": lat},
         "altitude": alt,
-        "date": [f"{start_date}/{today}"],
+        "date": [f"{start_date}/{end_date}"],
         "time_step": "1day",
         "time_reference": "universal_time",
         "format": "csv",

@@ -1,13 +1,13 @@
 # ------------------------------------------------------------------------------
-# DEMO DATASET (Tracked in Git for immediate reproducibility verification)
+# INTENTIONALLY DISTRIBUTED DEMO DATA & DOCUMENTATION (Tracked in Git)
 # ------------------------------------------------------------------------------
 !demo_data/
 !demo_data/**
-!demo_data/*
-!demo_data/**/*.csv
+!documentation/
+!documentation/**
 
 # ------------------------------------------------------------------------------
-# FULL DATASETS & REPRODUCIBILITY OUTPUTS (Excluded from Git)
+# RESTRICTED RAW DATA, GENERATED INTERMEDIATES & LARGE OUTPUTS (Excluded)
 # ------------------------------------------------------------------------------
 data/raw_inputs/*
 !data/raw_inputs/.gitkeep
@@ -15,13 +15,25 @@ data/PAR/*
 !data/PAR/.gitkeep
 data/EVI/*
 !data/EVI/.gitkeep
+data/analysis/*
+!data/analysis/.gitkeep
 data/calibration/*
 !data/calibration/.gitkeep
-data/validation/*
-!data/validation/.gitkeep
+!data/README.md
 
-# Exclude generated data and large binary formats outside demo_data
-data/**/*.csv
+# Local working runs, Zenodo staging, root tables, and generated figures
+/published_run/
+/demo_output/
+/tables/
+/figures/
+/supplementary_publication/figures/
+/supplementary_publication/tables/
+diagnostics/*/data/*.csv
+diagnostics/*/tables/*.csv
+diagnostics/*/tables/*.html
+diagnostics/*/figures/*.png
+
+# Large geospatial / binary formats outside demo_data
 *.gdb/
 *.gdb
 *.shp
@@ -36,8 +48,9 @@ data/**/*.csv
 *.rds
 *.rda
 *.RData
+*.zip
 
-# Outputs and log files
+# Logs and generated PNG/PDF/HTML artifacts
 logs/*
 !logs/.gitkeep
 *.log
@@ -45,9 +58,22 @@ logs/*
 *.pdf
 *.svg
 *.html
+*.xlsx
+*.docx
 
 # ------------------------------------------------------------------------------
-# R ENVIRONMENT & RSTUDIO
+# CREDENTIALS & PRIVATE CONFIG
+# ------------------------------------------------------------------------------
+.cdsapirc
+.env
+.env.*
+*credentials*.json
+*token*
+*.pem
+*.key
+
+# ------------------------------------------------------------------------------
+# R / PYTHON / OS / IDE ARTIFACTS
 # ------------------------------------------------------------------------------
 .Rhistory
 .Rapp.history
@@ -55,10 +81,6 @@ logs/*
 .RDataTmp
 .Ruserdata
 .Rproj.user/
-
-# ------------------------------------------------------------------------------
-# PYTHON ENVIRONMENT
-# ------------------------------------------------------------------------------
 __pycache__/
 *.py[cod]
 *$py.class
@@ -67,14 +89,10 @@ venv/
 ENV/
 env/
 .ipynb_checkpoints/
-
-# ------------------------------------------------------------------------------
-# SYSTEM & IDE
-# ------------------------------------------------------------------------------
 .DS_Store
 Thumbs.db
 desktop.ini
 .vscode/
 .idea/
-.codex/
 .gemini/
+.codex/
