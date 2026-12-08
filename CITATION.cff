@@ -3,7 +3,7 @@ title: "HLS–PAR Forest Phenology: A multidimensional analysis of satellite gre
 message: "If you use this software, please cite it using the metadata from this file."
 type: software
 version: 2.0.0
-# date-released: YYYY-MM-DD  # Complete on actual publication date
+date-released: 2026-12-08
 license: MIT
 repository-code: "https://github.com/Airenek/HLS_PAR_Forest_Phenology"
 authors:

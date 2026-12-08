@@ -1,6 +1,6 @@
 # Changelog — HLS_PAR_Forest_Phenology
 
-## [v2.0.0] — YYYY-MM-DD (pending publication)
+## [v2.0.0] — 2026-12-08
 
 Major scientific, methodological, and software release accompanying the revised manuscript:
 *"Beyond timing agreement: A multidimensional assessment of forest phenology from satellite greenness and below-canopy light transmission"*.
